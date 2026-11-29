@@ -1,12 +1,14 @@
 import asyncio
 
-from copilot import CopilotClient, PermissionHandler, SessionEventType
+from copilot import CopilotClient, PermissionHandler, SessionEventType, ToolSet
 from copilot.session_events import (
     AssistantMessageData,
     SessionEvent,
     ToolExecutionCompleteData,
     ToolExecutionStartData,
 )
+
+LOCAL_FORECAST_TOOL = "weather-mcp-server-get_forecast"
 
 
 async def main():
@@ -16,6 +18,7 @@ async def main():
     session = await client.create_session(
         model="auto",
         permissions={"on_request": PermissionHandler.approve_all},
+        tools={"available_tools": ToolSet().add_mcp(LOCAL_FORECAST_TOOL)},
         mcp={
             "servers": {
                 # Add a local MCP server using stdio
@@ -25,7 +28,9 @@ async def main():
                     "args": ["weather_mcp.py"],
                     "env": {"DEBUG": "true"},
                     "working_directory": "./mcp/",
-                    "tools": ["*"],
+                    # Use below syntax to allow access to all the tools
+                    # "tools": ["*"],
+                    "tools": ["get_forecast"],
                     "timeout": 30000,
                 },
                 "github": {
@@ -66,7 +71,12 @@ async def main():
     session.on(handle_event)
 
     # Should call local MCP server over stdio
-    response = await session.send_and_wait("What is the weather in new york?")
+    response = await session.send_and_wait(
+        "Call the local weather server's get_forecast tool with "
+        "latitude=40.7128 and longitude=-74.0060. "
+        "Answer using its result. If unavailable, report the failure; "
+        "do not answer from memory."
+    )
     if response and isinstance(response.data, AssistantMessageData):
         print(response.data.content)
 
