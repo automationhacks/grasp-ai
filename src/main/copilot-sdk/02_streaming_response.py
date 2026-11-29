@@ -3,7 +3,6 @@ import sys
 
 from copilot import CopilotClient, SessionEventType
 from copilot.session import PermissionHandler
-from copilot.session_events import AssistantMessageData
 
 """
 To run:
