@@ -6,5 +6,5 @@ readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
     "mcp>=2.3.0",
-    "microsoft-copilot-sdk>=2.0.1",
+    "microsoft-copilot-sdk[telemetry]>=2.0.1",
 ]
